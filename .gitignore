@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+*.log
+*.tmp
+*.jsonl
+*.jsonl.zst
+*.zip
+*.local
+.env*
+.gemini/
+pricing.json
+data/
+coverage/
+dist/

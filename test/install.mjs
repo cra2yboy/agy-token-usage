@@ -1,0 +1,34 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import test from 'node:test';
+
+const script = fileURLToPath(new URL('../install.mjs', import.meta.url));
+test('install, launch, upgrade with backup, refuse unrelated targets', (t) => {
+  const config = fs.mkdtempSync(path.join(os.tmpdir(), 'agy test 配置-'));
+  t.after(() => fs.rmSync(config,{recursive:true,force:true}));
+  const target = path.join(config,'plugins','token-usage');
+  const setup = () => spawnSync(process.execPath,[script,'--config-dir',config],{encoding:'utf8'});
+  const first = setup();
+  assert.equal(first.status,0,first.stderr);
+  const mcp = JSON.parse(fs.readFileSync(path.join(target,'mcp_config.json'))).mcpServers.meter;
+  assert.equal(fs.realpathSync(mcp.command),fs.realpathSync(process.execPath));
+  const data = path.join(config,'meter-data');
+  const args = mcp.args.map(x=>x.replace('${PLUGIN_ROOT}',target).replace('${PLUGIN_DATA}',data));
+  const report = spawnSync(mcp.command,[...args,'--gemini-home',config,'--report','all'],{encoding:'utf8'});
+  assert.equal(report.status,0,report.stderr);
+  assert.match(report.stdout,/总 Token: 0/);
+  assert.equal(fs.existsSync(data),false);
+  fs.writeFileSync(path.join(target,'old-version'),'v1');
+  assert.equal(setup().status,0);
+  const backups = path.join(config,'token-usage-backups');
+  const [prev] = fs.readdirSync(backups);
+  assert.equal(fs.readFileSync(path.join(backups,prev,'old-version'),'utf8'),'v1');
+  assert.equal(fs.existsSync(path.join(target,'old-version')),false);
+  fs.writeFileSync(path.join(target,'plugin.json'),'{"name":"someone-else"}');
+  assert.notEqual(setup().status,0);
+  assert.match(fs.readFileSync(path.join(target,'plugin.json'),'utf8'),/someone-else/);
+});

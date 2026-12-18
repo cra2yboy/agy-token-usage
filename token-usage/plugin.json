@@ -1,0 +1,12 @@
+{
+  "name": "token-usage",
+  "displayName": "Token 消耗",
+  "version": "1.2.0",
+  "description": "本地 Token 消耗与参考费用估算面板：自动合并主对话与多级子代理按大对话计费，汇总桌面端、CLI 与 IDE 历史用量，支持自定义单价。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Token 消耗面板查看最近 7 天用量",
+    "看看今天各个模型消耗了多少 Token 和参考费用",
+    "汇总全部历史会话的缓存命中率与费用排行"
+  ]
+}

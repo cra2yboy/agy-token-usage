@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+token-usage/bin/server.mjs linguist-generated=true
+token-usage/app/index.html linguist-generated=true
